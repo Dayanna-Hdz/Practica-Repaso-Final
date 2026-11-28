@@ -1,0 +1,389 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Gestión de Almacén";
+}
+
+<style>
+    body {
+        background-color: #f4f6f9;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .dashboard-header {
+        border-bottom: 2px solid #2c3e50;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        color: #2c3e50;
+        user-select: none;
+    }
+
+    .dashboard-container {
+        display: flex;
+        gap: 25px;
+        align-items: flex-start;
+    }
+
+    .form-section {
+        background: white;
+        padding: 25px;
+        border-radius: 0;
+        width: 30%;
+        border: 1px solid #e1e8ed;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccd1d9;
+            border-radius: 0;
+            box-sizing: border-box;
+        }
+
+    .btn-submit {
+        background-color: #2ecc71;
+        color: white;
+        padding: 12px;
+        border: none;
+        border-radius: 0;
+        cursor: pointer;
+        width: 100%;
+        font-weight: bold;
+        font-size: 1em;
+    }
+
+        .btn-submit:hover {
+            background-color: #27ae60;
+        }
+
+    .table-section {
+        width: 70%;
+        background: white;
+        padding: 25px;
+        border-radius: 0;
+        border: 1px solid #e1e8ed;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        margin-bottom: 25px;
+    }
+
+    th, td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #e1e8ed;
+    }
+
+    th {
+        background-color: #2c3e50;
+        color: white;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85em;
+    }
+
+    tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    #titulo-formulario {
+        user-select: none;
+    }
+
+    /* =========================================================
+           ESTILOS MODO OSCURO
+           ========================================================= */
+    body.modo-oscuro {
+        background-color: #121212;
+        color: #e0e0e0;
+    }
+
+        body.modo-oscuro .dashboard-header {
+            color: #fff;
+            border-bottom-color: #e74c3c;
+        }
+
+        body.modo-oscuro .form-section,
+        body.modo-oscuro .table-section {
+            background-color: #1e1e1e;
+            border-color: #333;
+        }
+
+        body.modo-oscuro h4 {
+            color: #fff !important;
+            border-bottom-color: #e74c3c !important;
+        }
+
+        body.modo-oscuro h5 {
+            background-color: #2c2c2c !important;
+            color: #fff !important;
+        }
+
+        body.modo-oscuro label {
+            color: #bbb;
+        }
+
+        body.modo-oscuro input,
+        body.modo-oscuro select {
+            background-color: #2a2a2a;
+            color: #fff;
+            border-color: #444;
+        }
+
+        body.modo-oscuro th {
+            background-color: #000;
+            border-bottom: 1px solid #e74c3c;
+        }
+
+        body.modo-oscuro td {
+            border-bottom-color: #333;
+            color: #e0e0e0;
+        }
+
+        body.modo-oscuro tr:hover {
+            background-color: #262626;
+        }
+
+    /* =========================================================
+           ESTILOS DEL TICKET FLOTANTE
+           ========================================================= */
+    #ticket-almacen {
+        position: fixed;
+        top: 25px;
+        right: 25px;
+        width: 215px;
+        background-color: #ffffff;
+        color: #000000;
+        font-family: 'Courier New', Courier, monospace;
+        padding: 14px;
+        border: 2px solid #000000;
+        box-shadow: 4px 4px 0px #000000;
+        z-index: 9999;
+        cursor: pointer;
+        font-size: 0.8em;
+        line-height: 1.4;
+        display: none; /* Inicia oculto */
+    }
+
+    .ticket-separador {
+        border-top: 1px dashed #000000;
+        margin: 8px 0;
+    }
+
+    .ticket-fila {
+        display: flex;
+        justify-content: space-between;
+    }
+</style>
+
+<h2 id="titulo-principal" class="dashboard-header">Sistema de Gestión de Almacén</h2>
+
+<div class="dashboard-container">
+    <!-- PANEL IZQUIERDO -->
+    <div class="form-section">
+        <h4 id="titulo-formulario" style="margin-top: 0; color: #2c3e50;">Ingreso de Mercancía</h4>
+
+        <!-- FORMULARIO DE REGISTRO -->
+        <form id="form-registro" method="post">
+            <div class="form-group">
+                <label>Nombre del Producto:</label>
+                <input type="text" name="nombre" required />
+            </div>
+            <div class="form-group">
+                <label>Categoría:</label>
+                <select name="categoria" required>
+                    <option value="">-- Seleccionar --</option>
+                    <option value="Lácteos">Lácteos</option>
+                    <option value="Abarrotes">Abarrotes</option>
+                    <option value="Frutas y Verduras">Frutas y Verduras</option>
+                    <option value="Limpieza">Limpieza</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Precio de Venta ($):</label>
+                <input type="number" name="precio" step="0.01" min="0" required />
+            </div>
+            <div class="form-group">
+                <label>Existencia Inicial:</label>
+                <input type="number" name="existencia" min="0" required />
+            </div>
+            <button type="submit" class="btn-submit">Registrar Producto</button>
+        </form>
+
+        <!-- FORMULARIO OCULTO PARA ELIMINAR POR SKU -->
+        <form id="form-eliminar" method="post" asp-page-handler="Eliminar" style="display: none;">
+            <div class="form-group">
+                <label>SKU del Producto:</label>
+                <input type="text" name="skuEliminar" required />
+            </div>
+            <button type="submit" style="background:#e74c3c; color:white; padding:12px; border:none; width:100%; font-weight:bold; cursor:pointer;">
+                Eliminar Producto
+            </button>
+        </form>
+    </div>
+
+    <!-- PANEL DERECHO: INVENTARIO -->
+    <div class="table-section">
+        <h4 style="margin-top: 0; color: #2c3e50; border-bottom: 2px solid #2c3e50; padding-bottom: 10px;">Inventario por Sección</h4>
+
+        @if (Model.Almacen.Count > 0)
+        {
+            string[] categoriasFiltro = { "Abarrotes", "Lácteos", "Frutas y Verduras", "Limpieza" };
+
+            foreach (var nombreCat in categoriasFiltro)
+            {
+                var productosDeEstaCategoria = Model.Almacen.Where(a => a.Categoria == nombreCat).ToList();
+
+                if (productosDeEstaCategoria.Count > 0)
+                {
+                    <h5 style="background-color: #ecf0f1; padding: 8px; color: #2c3e50; border-radius: 0; margin-top: 20px;">
+                        Sección: @nombreCat
+                    </h5>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>Producto</th>
+                                <th>Precio</th>
+                                <th>Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var articulo in productosDeEstaCategoria)
+                            {
+                                <tr>
+                                    <td>@articulo.SKU</td>
+                                    <td>@articulo.Nombre</td>
+                                    <td>$@articulo.Precio.ToString("0.00")</td>
+                                    <td>
+                                        @if (articulo.Existencia <= 5)
+                                        {
+                                            <span>@articulo.Existencia (Reabastecer)</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@articulo.Existencia</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            }
+        }
+        else
+        {
+            <div style="text-align: center; color: #7f8c8d; padding: 20px;">
+                El almacén está vacío. Registre un producto para comenzar.
+            </div>
+        }
+    </div>
+</div>
+
+<!-- =========================================================
+     TICKET FLOTANTE CON RESUMEN Y NOMBRE
+     ========================================================= -->
+<div id="ticket-almacen" title="Clic para cerrar">
+    <div style="text-align:center; font-weight:bold;">RESUMEN ALMACÉN</div>
+    <div class="ticket-separador"></div>
+    <div class="ticket-fila"><span>SECCIONES:</span> <strong id="tk-secciones">0</strong></div>
+    <div class="ticket-fila"><span>PRODUCTOS:</span> <strong id="tk-productos">0</strong></div>
+    <div class="ticket-fila"><span>STOCK TOTAL:</span> <strong id="tk-unidades">0</strong></div>
+    <div class="ticket-separador"></div>
+    <div style="text-align:center; font-weight:bold;">
+        Dayanna Hernandez Valdes
+    </div>
+    <div class="ticket-separador"></div>
+</div>
+
+@section Scripts {
+    <script>
+        // --- 1. MODO OSCURO Y ELIMINAR POR SKU ---
+        var titulo = document.getElementById("titulo-formulario");
+        var formRegistro = document.getElementById("form-registro");
+        var formEliminar = document.getElementById("form-eliminar");
+
+        // Función básica que activa o desactiva el modo oscuro
+        function cambiarModo(activarOscuro) {
+            if (activarOscuro == true) {
+                document.body.classList.add("modo-oscuro");
+                titulo.textContent = "Eliminar Producto";
+                formRegistro.style.display = "none";
+                formEliminar.style.display = "block";
+            } else {
+                document.body.classList.remove("modo-oscuro");
+                titulo.textContent = "Ingreso de Mercancía";
+                formRegistro.style.display = "block";
+                formEliminar.style.display = "none";
+            }
+        }
+
+        // Revisa si el modo oscuro estaba guardado al recargar la página
+        if (localStorage.getItem("modoOscuro") == "true") {
+            cambiarModo(true);
+        }
+
+        // Doble clic en "Ingreso de Mercancía" / "Eliminar Producto"
+        titulo.ondblclick = function () {
+            if (document.body.classList.contains("modo-oscuro")) {
+                localStorage.setItem("modoOscuro", "false");
+                cambiarModo(false);
+            } else {
+                localStorage.setItem("modoOscuro", "true");
+                cambiarModo(true);
+            }
+        };
+
+        // --- 2. TICKET FLOTANTE ---
+        var tituloPrincipal = document.getElementById("titulo-principal");
+        var ticket = document.getElementById("ticket-almacen");
+
+        // Doble clic en "Sistema de Gestión de Almacén"
+        tituloPrincipal.ondblclick = function () {
+            if (ticket.style.display == "block") {
+                ticket.style.display = "none";
+            } else {
+                // Cuenta las secciones y filas de las tablas
+                var secciones = document.querySelectorAll(".table-section h5").length;
+                var filas = document.querySelectorAll(".table-section tbody tr");
+                var totalUnidades = 0;
+
+                // Recorre cada fila para sumar la columna de Stock (posición 3)
+                for (var i = 0; i < filas.length; i++) {
+                    var stock = parseInt(filas[i].cells[3].textContent);
+                    if (!isNaN(stock)) {
+                        totalUnidades = totalUnidades + stock;
+                    }
+                }
+
+                // Muestra los resultados en el ticket
+                document.getElementById("tk-secciones").textContent = secciones;
+                document.getElementById("tk-productos").textContent = filas.length;
+                document.getElementById("tk-unidades").textContent = totalUnidades;
+
+                ticket.style.display = "block";
+            }
+        };
+
+        // Clic encima del ticket para ocultarlo
+        ticket.onclick = function () {
+            ticket.style.display = "none";
+        };
+    </script>
+}
